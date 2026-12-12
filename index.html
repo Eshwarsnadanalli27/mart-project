@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Veerupakshi Kirana Mart &amp; Book Stall — Retail Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. LOGIN SCREEN (FR-AUTH-01 to FR-AUTH-08)
+       ======================================================================= -->
+  <section id="login-view" class="login-shell">
+    <div class="login-brand-panel">
+      <div class="brand-mark-lg">
+        <div class="brand-emblem">VK</div>
+        <div>
+          <div style="font-size: 16px; font-weight: 700;">Veerupakshi Kirana Mart &amp; Book Stall</div>
+          <div style="font-size: 12px; color: #a9c2b8;">Single-Store Retail POS &amp; Inventory Suite • v1.0</div>
+        </div>
+      </div>
+
+      <div class="login-hero">
+        <div class="login-hero-tag">Unified Kirana • Book Stall • Stationery</div>
+        <h1>Fast counter billing &amp; accurate stock control in one place.</h1>
+        <p>
+          Purpose-built for day-to-day retail operations: track grocery batches &amp; expiry dates alongside ISBN book catalogues, prevent stock mismatches, and issue clean GST-ready invoices.
+        </p>
+
+        <div class="login-highlights">
+          <div class="login-highlight-card">
+            <strong>Atomic POS Billing</strong>
+            <span>Real-time stock check, discounts &amp; split payments</span>
+          </div>
+          <div class="login-highlight-card">
+            <strong>Dual Catalogue</strong>
+            <span>Grocery units/expiry &amp; Book ISBN/author fields</span>
+          </div>
+          <div class="login-highlight-card">
+            <strong>Full Traceability</strong>
+            <span>Stock movement ledger, alerts &amp; audit trail</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size: 12px; color: #9ab5aa;">
+        Team 4 SRS Implementation • HTML5 / CSS3 / JS Presentation Layer (Flask + PostgreSQL Ready)
+      </div>
+    </div>
+
+    <div class="login-form-panel">
+      <div class="login-card">
+        <div class="login-card-header">
+          <h2>Sign in to store portal</h2>
+          <p>Enter any Email ID and password to sign in, or use quick demo access below.</p>
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="login-username">Email ID or Username <span class="req">*</span></label>
+            <input id="login-username" type="text" class="form-control" placeholder="e.g. name@example.com or admin" autocomplete="username" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password <span class="req">*</span></label>
+            <input id="login-password" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-role-select">Portal Access (for Email Sign-In)</label>
+            <select id="login-role-select" class="form-control">
+              <option value="Customer">Customer Dashboard</option>
+              <option value="Administrator">Admin Dashboard</option>
+            </select>
+          </div>
+
+          <div id="login-error" class="form-error hidden" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
+            Sign In
+          </button>
+        </form>
+
+        <div class="demo-roles">
+          <span class="demo-roles-label">Quick Demo Access (RBAC Roles)</span>
+          <div class="demo-role-pills">
+            <button type="button" class="demo-role-btn" data-demo-user="admin" data-demo-pass="admin123">
+              Administrator
+              <small>Admin Dashboard</small>
+            </button>
+            <button type="button" class="demo-role-btn" data-demo-user="customer" data-demo-pass="customer123">
+              Customer
+              <small>Customer Dashboard</small>
+            </button>
+            <button type="button" class="demo-role-btn" data-demo-user="manager" data-demo-pass="manager123">
+              Owner/Manager
+              <small>Reports &amp; Audit</small>
+            </button>
+            <button type="button" class="demo-role-btn" data-demo-user="cashier" data-demo-pass="cashier123">
+              Cashier
+              <small>POS &amp; Lookup</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       2. MAIN APPLICATION SHELL
+       ======================================================================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <div class="brand-emblem">VK</div>
+          <div class="sidebar-brand-text">
+            <div class="sidebar-brand-title">Veerupakshi Mart</div>
+            <div class="sidebar-brand-sub">Kirana &amp; Book Stall</div>
+          </div>
+        </div>
+        <button id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav">
+        <div class="nav-section-label" data-roles="Customer">Customer Portal</div>
+        <button class="nav-item" data-view="customer-dashboard" data-roles="Customer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Customer Dashboard</span>
+        </button>
+
+        <div class="nav-section-label" data-roles="Administrator,Owner/Manager,Cashier/Employee">Operations</div>
+        <button class="nav-item active" data-view="dashboard" data-roles="Administrator,Owner/Manager,Cashier/Employee">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Admin Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="pos" data-roles="Administrator,Owner/Manager,Cashier/Employee">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Billing / POS</span>
+        </button>
+        <button class="nav-item" data-view="sales-history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span id="nav-sales-label">Sales &amp; Invoices</span>
+        </button>
+
+        <div class="nav-section-label">Catalogue &amp; Stock</div>
+        <button class="nav-item" data-view="products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span id="nav-products-label">Product Catalogue</span>
+        </button>
+        <button class="nav-item" data-view="categories" data-roles="Administrator,Owner/Manager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Categories</span>
+        </button>
+        <button class="nav-item" data-view="inventory" data-roles="Administrator,Owner/Manager,Cashier/Employee">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Inventory &amp; Ledger</span>
+          <span id="nav-alert-badge" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-view="purchases" data-roles="Administrator,Owner/Manager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Purchases</span>
+        </button>
+
+        <div class="nav-section-label" data-roles="Administrator,Owner/Manager,Cashier/Employee">Partners &amp; Insights</div>
+        <button class="nav-item" data-view="suppliers" data-roles="Administrator,Owner/Manager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Suppliers</span>
+        </button>
+        <button class="nav-item" data-view="customers" data-roles="Administrator,Owner/Manager,Cashier/Employee">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Customers</span>
+        </button>
+        <button class="nav-item" data-view="reports" data-roles="Administrator,Owner/Manager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Reports &amp; Export</span>
+        </button>
+
+        <div class="nav-section-label admin-only-section" data-roles="Administrator">Administration</div>
+        <button class="nav-item" data-view="users" data-roles="Administrator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Users &amp; Roles</span>
+        </button>
+        <button class="nav-item" data-view="settings" data-roles="Administrator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings &amp; Audit Log</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div id="sidebar-avatar" class="user-avatar">A</div>
+          <div class="user-meta">
+            <div id="sidebar-user-name" class="user-name">Administrator</div>
+            <div id="sidebar-user-role" class="user-role">Administrator</div>
+          </div>
+          <button id="logout-btn" class="logout-btn" title="Logout (FR-AUTH-06)" aria-label="Logout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle-btn" class="menu-toggle-btn" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <button id="topbar-back-btn" class="back-nav-btn hidden" title="Go back inside app" aria-label="Go back">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="page-title-block">
+            <h1 id="topbar-title">Dashboard</h1>
+            <p id="topbar-subtitle">Store overview, stock alerts and recent transactions</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="role-chip">
+            <span class="role-dot"></span>
+            <span id="topbar-role-label">Administrator</span>
+          </div>
+          <button id="alerts-shortcut-btn" class="alert-bell-btn" data-roles="Administrator,Owner/Manager,Cashier/Employee" title="View Low-Stock &amp; Expiry Alerts" aria-label="Alerts">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="topbar-alert-count" class="alert-dot hidden">0</span>
+          </button>
+          <button id="quick-pos-btn" class="btn btn-primary btn-sm" data-roles="Administrator,Owner/Manager,Cashier/Employee">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Sale (POS)</span>
+          </button>
+          <button id="quick-cust-cat-btn" class="btn btn-primary btn-sm hidden" data-roles="Customer" data-nav-jump="products">
+            <span>Browse Store</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+
+        <!-- VIEW 1: ADMIN / STORE DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div class="dashboard-hero-banner">
+            <div>
+              <h2>Admin Store Control Center</h2>
+              <p>Monitor store revenue, stock health, supplier receipts and staff operations in real time.</p>
+            </div>
+            <div class="quick-actions-bar">
+              <button class="btn btn-accent btn-sm" data-nav-jump="pos">+ New Sale (POS)</button>
+              <button class="btn btn-secondary btn-sm" data-roles="Administrator,Owner/Manager" data-nav-jump="purchases">Record Purchase</button>
+              <button class="btn btn-secondary btn-sm" data-roles="Administrator,Owner/Manager" data-nav-jump="reports">Reports</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dashboard-kpis"></div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Recent Sales &amp; Purchase Activity</div>
+                  <div class="card-subtitle">Latest counter invoices and supplier stock receipts</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" data-nav-jump="sales-history">View All Sales</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ref / Invoice</th>
+                      <th>Type</th>
+                      <th>Party</th>
+                      <th>Payment / Status</th>
+                      <th class="text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-recent-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Department Breakdown</div>
+                    <div class="card-subtitle">Active SKUs &amp; sales share across store sections</div>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div id="dashboard-category-bars" class="category-bars"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Operational Alerts</div>
+                    <div class="card-subtitle">Low-stock &amp; near-expiry items needing attention</div>
+                  </div>
+                  <button class="btn btn-secondary btn-sm" data-nav-jump="inventory">Inventory</button>
+                </div>
+                <div class="card-body">
+                  <div id="dashboard-alerts-list" class="alert-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: CUSTOMER DASHBOARD -->
+        <section id="view-customer-dashboard" class="view-section hidden">
+          <div class="dashboard-hero-banner customer-theme">
+            <div>
+              <h2 id="cust-welcome-heading">Welcome back!</h2>
+              <p id="cust-welcome-sub">View your store bills, check product availability &amp; prices across Grocery, Books &amp; Stationery.</p>
+            </div>
+            <div class="quick-actions-bar">
+              <button class="btn btn-accent btn-sm" data-nav-jump="products">Full Store Catalogue</button>
+              <button class="btn btn-secondary btn-sm" data-nav-jump="sales-history">All My Invoices</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="customer-kpis"></div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">My Recent Purchases &amp; Invoices</div>
+                  <div class="card-subtitle">Bills linked to your registered customer account</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" data-nav-jump="sales-history">View All</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Invoice #</th>
+                      <th>Date</th>
+                      <th>Items</th>
+                      <th>Payment</th>
+                      <th class="text-right">Total</th>
+                      <th class="text-right">Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cust-recent-orders-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Store Stock &amp; Price Checker</div>
+                    <div class="card-subtitle">Live availability across Kirana, Books &amp; Stationery</div>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="form-group" style="margin-bottom: 10px;">
+                    <input id="cust-checker-search" type="text" class="form-control" placeholder="Search rice, oil, NCERT, book title, pen..." />
+                  </div>
+                  <div class="pill-tabs" id="cust-checker-pills" style="margin-bottom: 12px;">
+                    <button type="button" class="pill-tab active" data-cust-cat="all">All</button>
+                    <button type="button" class="pill-tab" data-cust-cat="Grocery">Grocery</button>
+                    <button type="button" class="pill-tab" data-cust-cat="Books">Books</button>
+                    <button type="button" class="pill-tab" data-cust-cat="Stationery">Stationery</button>
+                  </div>
+                  <div id="cust-checker-list" class="cust-checker-list"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">My Profile &amp; Store Contact</div>
+                  </div>
+                </div>
+                <div class="card-body" id="cust-profile-box" style="font-size: 13px; display: flex; flex-direction: column; gap: 8px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: POS / BILLING -->
+        <section id="view-pos" class="view-section hidden">
+          <div class="pos-mobile-tabs">
+            <button type="button" class="pos-mobile-tab active" data-pos-tab="catalog">Products Catalogue</button>
+            <button type="button" class="pos-mobile-tab" data-pos-tab="cart">Current Bill (<span id="mobile-cart-count">0</span>)</button>
+          </div>
+
+          <div class="pos-layout">
+            <!-- Left: Product Picker -->
+            <div id="pos-catalog-panel" class="pos-catalog-panel">
+              <div class="card" style="padding: 16px;">
+                <div class="toolbar" style="margin-bottom: 12px;">
+                  <div class="search-input-wrap" style="max-width: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input id="pos-search-input" type="text" class="form-control" placeholder="Scan barcode / SKU or search product name, author, ISBN... (Press Enter to quick-add)" />
+                  </div>
+                </div>
+                <div id="pos-category-pills" class="pill-tabs">
+                  <button type="button" class="pill-tab active" data-pos-cat="all">All Sections</button>
+                  <button type="button" class="pill-tab" data-pos-cat="Grocery">Grocery &amp; Kirana</button>
+                  <button type="button" class="pill-tab" data-pos-cat="Books">Books</button>
+                  <button type="button" class="pill-tab" data-pos-cat="Stationery">Stationery</button>
+                </div>
+              </div>
+
+              <div id="pos-product-grid" class="pos-product-grid"></div>
+            </div>
+
+            <!-- Right: Cart & Payment -->
+            <div id="pos-cart-panel" class="pos-cart-panel pos-panel-hidden-mobile">
+              <div class="pos-cart-header">
+                <div>
+                  <strong style="font-size: 15px;">Current Counter Bill</strong>
+                  <div id="pos-next-invoice" style="font-size: 11.5px; color: var(--text-muted);" class="mono">INV-NEXT</div>
+                </div>
+                <button id="pos-clear-cart-btn" type="button" class="btn btn-secondary btn-sm">Clear Cart</button>
+              </div>
+
+              <div class="pos-cart-customer">
+                <label class="form-label" for="pos-customer-select" style="margin-bottom: 4px;">Customer (Optional — defaults to Walk-in)</label>
+                <div style="display: flex; gap: 8px; align-items: stretch;">
+                  <select id="pos-customer-select" class="form-control" style="padding: 7px 10px; min-width: 0; flex: 1;"></select>
+                  <button id="pos-quick-customer-btn" type="button" class="btn btn-secondary btn-sm" style="flex-shrink: 0;" title="Quick Register Customer">+ New</button>
+                </div>
+              </div>
+
+              <div id="pos-cart-items" class="pos-cart-items"></div>
+
+              <div class="pos-summary">
+                <div class="summary-row">
+                  <span>Subtotal</span>
+                  <span id="pos-subtotal" class="mono">₹0.00</span>
+                </div>
+                <div class="summary-row">
+                  <span>Bill Discount (₹)</span>
+                  <input id="pos-discount-input" type="number" min="0" step="0.5" value="0" class="form-control mono" style="width: 96px; padding: 4px 8px; text-align: right;" />
+                </div>
+                <div class="summary-row">
+                  <span>GST / Tax (<span id="pos-tax-rate-label">5</span>%)</span>
+                  <span id="pos-tax" class="mono">₹0.00</span>
+                </div>
+                <div class="summary-row total">
+                  <span>Grand Total</span>
+                  <span id="pos-grand-total" class="mono">₹0.00</span>
+                </div>
+              </div>
+
+              <div class="pos-payment-box">
+                <label class="form-label">Payment Method</label>
+                <div class="pay-methods" id="pos-pay-methods">
+                  <button type="button" class="pay-method-btn active" data-pay="Cash">Cash</button>
+                  <button type="button" class="pay-method-btn" data-pay="UPI">UPI</button>
+                  <button type="button" class="pay-method-btn" data-pay="Card">Card</button>
+                  <button type="button" class="pay-method-btn" data-pay="Split">Split</button>
+                </div>
+
+                <div id="pos-cash-fields" class="form-grid" style="margin-bottom: 10px;">
+                  <div>
+                    <label class="form-label" for="pos-cash-tendered">Cash Tendered (₹)</label>
+                    <input id="pos-cash-tendered" type="number" min="0" step="1" class="form-control mono" placeholder="0.00" />
+                  </div>
+                  <div>
+                    <label class="form-label">Change to Return</label>
+                    <div id="pos-cash-change" class="form-control mono" style="background: var(--bg-canvas); font-weight: 700;">₹0.00</div>
+                  </div>
+                </div>
+
+                <div id="pos-ref-fields" class="hidden" style="margin-bottom: 10px;">
+                  <label class="form-label" for="pos-pay-ref">UPI / Card Transaction Reference <span class="req">*</span></label>
+                  <input id="pos-pay-ref" type="text" class="form-control mono" placeholder="e.g. UPI-4329812390" />
+                  <small style="color: var(--text-muted); font-size: 11px;">Staff-recorded reference only (FR-PAY-05: no automated bank gateway verification).</small>
+                </div>
+
+                <div id="pos-split-fields" class="hidden form-grid" style="margin-bottom: 10px;">
+                  <div>
+                    <label class="form-label" for="pos-split-cash">Cash Part (₹)</label>
+                    <input id="pos-split-cash" type="number" min="0" step="1" class="form-control mono" value="0" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="pos-split-upi">UPI/Card Part (₹) &amp; Ref</label>
+                    <input id="pos-split-ref" type="text" class="form-control mono" placeholder="UPI Ref #" />
+                  </div>
+                </div>
+
+                <button id="pos-complete-sale-btn" type="button" class="btn btn-primary btn-lg" style="width: 100%;">
+                  Complete Sale &amp; Generate Invoice
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SALES HISTORY -->
+        <section id="view-sales-history" class="view-section hidden">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="sales-search" type="text" class="form-control" placeholder="Search invoice #, customer or cashier..." />
+              </div>
+              <select id="sales-status-filter" class="form-control" style="width: auto;">
+                <option value="all">All Statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Cancelled">Cancelled / Returned</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" data-nav-jump="pos" data-roles="Administrator,Owner/Manager,Cashier/Employee">+ New Counter Sale</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice #</th>
+                    <th>Date &amp; Time</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th class="text-right">Grand Total</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PRODUCTS CATALOGUE -->
+        <section id="view-products" class="view-section hidden">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="products-search" type="text" class="form-control" placeholder="Search by name, SKU, barcode, ISBN or author..." />
+              </div>
+              <select id="products-category-filter" class="form-control" style="width: auto;">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="products-status-filter" class="form-control" style="width: auto;">
+                <option value="Active">Active Only</option>
+                <option value="Inactive">Inactive Only</option>
+                <option value="all">All Statuses</option>
+              </select>
+            </div>
+            <button id="add-product-btn" class="btn btn-primary" data-roles="Administrator,Owner/Manager">+ Add Product</button>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU / Code</th>
+                    <th>Product Name &amp; Attributes</th>
+                    <th>Category</th>
+                    <th class="text-right" data-roles="Administrator,Owner/Manager,Cashier/Employee">Cost (₹)</th>
+                    <th class="text-right">Selling (₹)</th>
+                    <th class="text-right">Stock</th>
+                    <th>Status</th>
+                    <th class="text-right" data-roles="Administrator,Owner/Manager,Cashier/Employee">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CATEGORIES -->
+        <section id="view-categories" class="view-section hidden">
+          <div class="toolbar">
+            <div class="card-subtitle">Manage product classifications across Grocery, Books, Stationery and sub-categories (FR-CAT-01 to FR-CAT-05).</div>
+            <button id="add-category-btn" class="btn btn-primary">+ Add Category</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category Name</th>
+                    <th>Department Group</th>
+                    <th>Description</th>
+                    <th class="text-right">Linked Products</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="categories-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: INVENTORY & STOCK LEDGER -->
+        <section id="view-inventory" class="view-section hidden">
+          <div class="toolbar">
+            <div class="pill-tabs" id="inventory-tabs">
+              <button type="button" class="pill-tab active" data-inv-tab="stock">Stock Levels &amp; Alerts</button>
+              <button type="button" class="pill-tab" data-inv-tab="ledger">Stock Movement Ledger</button>
+            </div>
+            <button id="open-stock-adjust-btn" class="btn btn-primary" data-roles="Administrator,Owner/Manager">+ Record Stock Adjustment</button>
+          </div>
+
+          <div id="inv-stock-panel" class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Current Stock Balances</div>
+                <div class="card-subtitle">Reorder level indicators &amp; grocery expiry monitoring</div>
+              </div>
+              <select id="inv-filter-select" class="form-control" style="width: auto;">
+                <option value="all">All Stocked Items</option>
+                <option value="low">Low Stock (≤ Reorder Level)</option>
+                <option value="expiry">Near Expiry / Expired</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th class="text-right">Available Qty</th>
+                    <th class="text-right">Reorder Level</th>
+                    <th>Expiry / Batch</th>
+                    <th>Health</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-stock-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="inv-ledger-panel" class="card hidden">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Chronological Stock Movement Ledger</div>
+                <div class="card-subtitle">Every SALE, PURCHASE_RECEIPT, RETURN, DAMAGE/EXPIRY &amp; ADJUSTMENT (Section 5.4)</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Product</th>
+                    <th>Movement Type</th>
+                    <th class="text-right">Qty Delta</th>
+                    <th>Reference</th>
+                    <th>Reason / Notes</th>
+                    <th>User</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-ledger-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PURCHASES -->
+        <section id="view-purchases" class="view-section hidden">
+          <div class="toolbar">
+            <div class="card-subtitle">Record supplier deliveries and confirm goods receipts to replenish inventory (FR-PUR-01 to FR-PUR-09).</div>
+            <button id="new-purchase-btn" class="btn btn-primary">+ Record Purchase Receipt</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Purchase ID</th>
+                    <th>Date</th>
+                    <th>Supplier</th>
+                    <th>Supplier Invoice #</th>
+                    <th>Line Items</th>
+                    <th>Recorded By</th>
+                    <th class="text-right">Total Cost (₹)</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="purchases-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SUPPLIERS -->
+        <section id="view-suppliers" class="view-section hidden">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="suppliers-search" type="text" class="form-control" placeholder="Search supplier name, phone or GSTIN..." />
+              </div>
+            </div>
+            <button id="add-supplier-btn" class="btn btn-primary">+ Add Supplier</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Supplier Name</th>
+                    <th>Phone</th>
+                    <th>Email &amp; Address</th>
+                    <th>GSTIN / Tax ID</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CUSTOMERS -->
+        <section id="view-customers" class="view-section hidden">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="customers-search" type="text" class="form-control" placeholder="Search customer name or mobile number..." />
+              </div>
+            </div>
+            <button id="add-customer-btn" class="btn btn-primary">+ Register Customer</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Phone Number</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th class="text-right">Total Purchases</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: REPORTS -->
+        <section id="view-reports" class="view-section hidden">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-body">
+              <div class="form-grid-3">
+                <div>
+                  <label class="form-label" for="report-type-select">Report Type (Appendix 14.1)</label>
+                  <select id="report-type-select" class="form-control">
+                    <option value="daily_sales">Daily Sales Summary</option>
+                    <option value="sales_detail">Sales Detail (Invoices)</option>
+                    <option value="product_perf">Product Performance</option>
+                    <option value="purchase_summary">Purchase Summary</option>
+                    <option value="current_stock">Current Stock Valuation</option>
+                    <option value="low_stock">Low-Stock Replenishment Report</option>
+                    <option value="expiry">Grocery Expiry Report</option>
+                    <option value="stock_movement">Stock Movement Audit</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="report-date-from">From Date</label>
+                  <input id="report-date-from" type="date" class="form-control" />
+                </div>
+                <div>
+                  <label class="form-label" for="report-date-to">To Date</label>
+                  <input id="report-date-to" type="date" class="form-control" />
+                </div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 10px;">
+                <span id="report-generated-meta" style="font-size: 12px; color: var(--text-muted);"></span>
+                <div style="display: flex; gap: 8px;">
+                  <button id="report-export-csv-btn" type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+                  <button id="report-print-btn" type="button" class="btn btn-primary btn-sm">Print / PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div id="report-title" class="card-title">Report Output</div>
+                <div id="report-summary-strip" class="card-subtitle"></div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="report-table">
+                <thead id="report-thead"></thead>
+                <tbody id="report-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: USERS & ROLES (Admin Only) -->
+        <section id="view-users" class="view-section hidden">
+          <div class="toolbar">
+            <div class="card-subtitle">Manage staff login accounts, role-based access control (RBAC) &amp; active status (FR-USER-01 to FR-USER-05).</div>
+            <button id="add-user-btn" class="btn btn-primary">+ Create User Account</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Assigned Role</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS & AUDIT LOGS (Admin Only) -->
+        <section id="view-settings" class="view-section hidden">
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Store Configuration &amp; Tax Rules</div>
+                  <div class="card-subtitle">Printed on all invoices and enforced during billing (FR-SET-01, FR-SET-02)</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="settings-form">
+                  <div class="form-group">
+                    <label class="form-label" for="set-store-name">Store Legal Name</label>
+                    <input id="set-store-name" type="text" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="set-store-address">Store Address</label>
+                    <input id="set-store-address" type="text" class="form-control" required />
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="set-store-phone">Contact Phone</label>
+                      <input id="set-store-phone" type="text" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="set-store-gstin">Store GSTIN</label>
+                      <input id="set-store-gstin" type="text" class="form-control mono" />
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="set-invoice-prefix">Invoice Prefix</label>
+                      <input id="set-invoice-prefix" type="text" class="form-control mono" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="set-tax-rate">Default GST Rate (%)</label>
+                      <input id="set-tax-rate" type="number" min="0" max="28" step="0.5" class="form-control mono" required />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="set-invoice-footer">Invoice Footer / Return Policy</label>
+                    <input id="set-invoice-footer" type="text" class="form-control" />
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                    <input id="set-allow-negative" type="checkbox" style="width: 16px; height: 16px;" />
+                    <label for="set-allow-negative" style="font-size: 13px; font-weight: 600;">Allow Negative Stock Sales (FR-INV-04 override)</label>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
+                    <button id="reset-demo-data-btn" type="button" class="btn btn-danger btn-sm">Reset Demo Data</button>
+                    <button type="submit" class="btn btn-primary">Save Store Settings</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Administrative Audit Log</div>
+                  <div class="card-subtitle">Sensitive changes &amp; stock overrides (FR-SET-03, FR-SET-04)</div>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height: 480px; overflow-y: auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>User</th>
+                      <th>Action</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-logs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Quick Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Quick Navigation">
+      <button class="mobile-nav-btn active" data-view="dashboard" data-roles="Administrator,Owner/Manager,Cashier/Employee">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="customer-dashboard" data-roles="Customer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="pos" data-roles="Administrator,Owner/Manager,Cashier/Employee">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+        <span>POS</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="sales-history" data-roles="Customer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>My Bills</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>Catalogue</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="inventory" data-roles="Administrator,Owner/Manager,Cashier/Employee">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Stock</span>
+      </button>
+      <button id="mobile-more-btn" class="mobile-nav-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =======================================================================
+       3. MODALS (Product, Category, Stock Adjust, Purchase, Partner, User, Invoice)
+       ======================================================================= -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-dialog" class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close-btn" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
